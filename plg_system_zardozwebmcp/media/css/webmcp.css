@@ -1,0 +1,32 @@
+/**
+ * WebMCP focus indicators.
+ *
+ * When an agent invokes a declarative tool the browser focuses the form and
+ * fills its fields. A visible indicator tells the human what just happened.
+ *
+ * Each selector lives in its own rule on purpose: browsers that do not know
+ * the `:tool-*` pseudo-classes discard the whole rule they appear in, so
+ * grouping them would silently drop the fallback styles too.
+ */
+
+form:tool-form-active {
+	outline: light-dark(#0d6efd, #6ea8fe) dashed 2px;
+	outline-offset: 2px;
+}
+
+:tool-submit-active {
+	outline: light-dark(#d63384, #f7a8d0) dashed 2px;
+	outline-offset: 2px;
+}
+
+/* Fallback applied by the plugin's own script on `toolactivated`. */
+form.webmcp-tool-active {
+	outline: 2px dashed currentColor;
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	form.webmcp-tool-active {
+		transition: outline-color 150ms ease-in-out;
+	}
+}

@@ -1,0 +1,25 @@
+{
+	"$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+	"name": "plg_system_zardozwebmcp",
+	"version": "1.0.0",
+	"description": "WebMCP annotations for Joomla",
+	"license": "GPL-2.0-or-later",
+	"assets": [
+		{
+			"name": "plg_system_zardozwebmcp.webmcp",
+			"type": "script",
+			"uri": "plg_system_zardozwebmcp/js/webmcp.js",
+			"dependencies": [
+				"core"
+			],
+			"attributes": {
+				"type": "module"
+			}
+		},
+		{
+			"name": "plg_system_zardozwebmcp.webmcp",
+			"type": "style",
+			"uri": "plg_system_zardozwebmcp/css/webmcp.css"
+		}
+	]
+}

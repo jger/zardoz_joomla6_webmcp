@@ -1,0 +1,655 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+	<name>PLG_SYSTEM_ZARDOZWEBMCP</name>
+	<author>Zardoz</author>
+	<creationDate>2026-07</creationDate>
+	<copyright>(C) Zardoz. All rights reserved.</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<authorEmail>jannis@zardoz.dev</authorEmail>
+	<authorUrl>https://zardoz.dev</authorUrl>
+	<version>1.0.0</version>
+	<description>PLG_SYSTEM_ZARDOZWEBMCP_XML_DESCRIPTION</description>
+	<namespace path="src">Zardoz\Plugin\System\ZardozWebmcp</namespace>
+
+	<scriptfile>script.php</scriptfile>
+
+	<files>
+		<folder plugin="zardozwebmcp">services</folder>
+		<folder>src</folder>
+		<filename>script.php</filename>
+	</files>
+
+	<media destination="plg_system_zardozwebmcp" folder="media">
+		<filename>joomla.asset.json</filename>
+		<folder>js</folder>
+		<folder>css</folder>
+	</media>
+
+	<languages folder="language">
+		<language tag="en-GB">en-GB/plg_system_zardozwebmcp.ini</language>
+		<language tag="en-GB">en-GB/plg_system_zardozwebmcp.sys.ini</language>
+	</languages>
+
+	<config>
+		<fields name="params" addfieldprefix="Zardoz\Plugin\System\ZardozWebmcp\Field">
+
+			<!-- ============================================================
+			     TAB 1 - ABOUT / STATUS
+			     Pure documentation. No inputs. Explains what WebMCP is,
+			     what this plugin does, and whether the site meets the
+			     technical requirements right now.
+			     ============================================================ -->
+			<fieldset name="about" label="PLG_ZARDOZWEBMCP_FIELDSET_ABOUT">
+				<field
+					type="note"
+					name="about_intro"
+					label="PLG_ZARDOZWEBMCP_NOTE_INTRO_LABEL"
+					description="PLG_ZARDOZWEBMCP_NOTE_INTRO_DESC"
+				/>
+				<field
+					type="note"
+					name="about_declarative"
+					label="PLG_ZARDOZWEBMCP_NOTE_DECLARATIVE_LABEL"
+					description="PLG_ZARDOZWEBMCP_NOTE_DECLARATIVE_DESC"
+				/>
+				<field
+					type="note"
+					name="about_imperative"
+					label="PLG_ZARDOZWEBMCP_NOTE_IMPERATIVE_LABEL"
+					description="PLG_ZARDOZWEBMCP_NOTE_IMPERATIVE_DESC"
+				/>
+				<field
+					type="note"
+					name="about_privacy"
+					label="PLG_ZARDOZWEBMCP_NOTE_PRIVACY_LABEL"
+					description="PLG_ZARDOZWEBMCP_NOTE_PRIVACY_DESC"
+				/>
+				<field
+					type="webmcpstatus"
+					name="about_status"
+					label="PLG_ZARDOZWEBMCP_STATUS_LABEL"
+					description="PLG_ZARDOZWEBMCP_STATUS_DESC"
+				/>
+			</fieldset>
+
+			<!-- ============================================================
+			     TAB 2 - GENERAL
+			     ============================================================ -->
+			<fieldset name="general" label="PLG_ZARDOZWEBMCP_FIELDSET_GENERAL">
+				<field
+					name="enabled_site"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_ENABLED_SITE_LABEL"
+					description="PLG_ZARDOZWEBMCP_ENABLED_SITE_DESC"
+					default="1"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+
+				<field
+					name="origin_trial_token"
+					type="textarea"
+					label="PLG_ZARDOZWEBMCP_ORIGIN_TRIAL_LABEL"
+					description="PLG_ZARDOZWEBMCP_ORIGIN_TRIAL_DESC"
+					rows="4"
+					cols="60"
+					filter="string"
+				/>
+
+				<field
+					name="injection_method"
+					type="list"
+					label="PLG_ZARDOZWEBMCP_INJECTION_LABEL"
+					description="PLG_ZARDOZWEBMCP_INJECTION_DESC"
+					default="client"
+					validate="options"
+				>
+					<option value="client">PLG_ZARDOZWEBMCP_INJECTION_CLIENT</option>
+					<option value="server">PLG_ZARDOZWEBMCP_INJECTION_SERVER</option>
+					<option value="both">PLG_ZARDOZWEBMCP_INJECTION_BOTH</option>
+				</field>
+
+				<field
+					name="menu_assignment"
+					type="list"
+					label="PLG_ZARDOZWEBMCP_MENU_ASSIGNMENT_LABEL"
+					description="PLG_ZARDOZWEBMCP_MENU_ASSIGNMENT_DESC"
+					default="all"
+					validate="options"
+				>
+					<option value="all">PLG_ZARDOZWEBMCP_MENU_ALL</option>
+					<option value="include">PLG_ZARDOZWEBMCP_MENU_INCLUDE</option>
+					<option value="exclude">PLG_ZARDOZWEBMCP_MENU_EXCLUDE</option>
+				</field>
+
+				<field
+					name="menu_items"
+					type="menuitem"
+					label="PLG_ZARDOZWEBMCP_MENU_ITEMS_LABEL"
+					description="PLG_ZARDOZWEBMCP_MENU_ITEMS_DESC"
+					multiple="true"
+					showon="menu_assignment!:all"
+				/>
+
+				<field
+					name="debug"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_DEBUG_LABEL"
+					description="PLG_ZARDOZWEBMCP_DEBUG_DESC"
+					default="0"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+			</fieldset>
+
+			<!-- ============================================================
+			     TAB 3 - DISCOVERY TOOLS (imperative API)
+			     ============================================================ -->
+			<fieldset name="discovery" label="PLG_ZARDOZWEBMCP_FIELDSET_DISCOVERY">
+				<field
+					type="note"
+					name="discovery_note"
+					label="PLG_ZARDOZWEBMCP_NOTE_DISCOVERY_LABEL"
+					description="PLG_ZARDOZWEBMCP_NOTE_DISCOVERY_DESC"
+				/>
+
+				<!-- search_site -->
+				<field name="spacer_search" type="spacer" label="PLG_ZARDOZWEBMCP_SPACER_SEARCH" />
+				<field
+					name="tool_search_enabled"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_TOOL_SEARCH_ENABLED_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_SEARCH_ENABLED_DESC"
+					default="1"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="tool_search_name"
+					type="text"
+					label="PLG_ZARDOZWEBMCP_TOOL_NAME_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_NAME_DESC"
+					default="search_site"
+					filter="cmd"
+					showon="tool_search_enabled:1"
+				/>
+				<field
+					name="tool_search_description"
+					type="textarea"
+					label="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_DESC"
+					rows="3"
+					filter="string"
+					showon="tool_search_enabled:1"
+				/>
+				<field
+					name="tool_search_backend"
+					type="list"
+					label="PLG_ZARDOZWEBMCP_SEARCH_BACKEND_LABEL"
+					description="PLG_ZARDOZWEBMCP_SEARCH_BACKEND_DESC"
+					default="auto"
+					validate="options"
+					showon="tool_search_enabled:1"
+				>
+					<option value="auto">PLG_ZARDOZWEBMCP_SEARCH_BACKEND_AUTO</option>
+					<option value="finder">PLG_ZARDOZWEBMCP_SEARCH_BACKEND_FINDER</option>
+					<option value="content">PLG_ZARDOZWEBMCP_SEARCH_BACKEND_CONTENT</option>
+				</field>
+				<field
+					name="tool_search_limit"
+					type="number"
+					label="PLG_ZARDOZWEBMCP_RESULT_LIMIT_LABEL"
+					description="PLG_ZARDOZWEBMCP_RESULT_LIMIT_DESC"
+					default="10"
+					min="1"
+					max="50"
+					filter="integer"
+					showon="tool_search_enabled:1"
+				/>
+
+				<!-- list_articles -->
+				<field name="spacer_articles" type="spacer" label="PLG_ZARDOZWEBMCP_SPACER_ARTICLES" />
+				<field
+					name="tool_articles_enabled"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_TOOL_ARTICLES_ENABLED_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_ARTICLES_ENABLED_DESC"
+					default="1"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="tool_articles_name"
+					type="text"
+					label="PLG_ZARDOZWEBMCP_TOOL_NAME_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_NAME_DESC"
+					default="list_articles"
+					filter="cmd"
+					showon="tool_articles_enabled:1"
+				/>
+				<field
+					name="tool_articles_description"
+					type="textarea"
+					label="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_DESC"
+					rows="3"
+					filter="string"
+					showon="tool_articles_enabled:1"
+				/>
+				<field
+					name="tool_articles_limit"
+					type="number"
+					label="PLG_ZARDOZWEBMCP_RESULT_LIMIT_LABEL"
+					description="PLG_ZARDOZWEBMCP_RESULT_LIMIT_DESC"
+					default="10"
+					min="1"
+					max="50"
+					filter="integer"
+					showon="tool_articles_enabled:1"
+				/>
+				<field
+					name="tool_articles_ordering"
+					type="list"
+					label="PLG_ZARDOZWEBMCP_ARTICLES_ORDERING_LABEL"
+					description="PLG_ZARDOZWEBMCP_ARTICLES_ORDERING_DESC"
+					default="latest"
+					validate="options"
+					showon="tool_articles_enabled:1"
+				>
+					<option value="latest">PLG_ZARDOZWEBMCP_ORDER_LATEST</option>
+					<option value="oldest">PLG_ZARDOZWEBMCP_ORDER_OLDEST</option>
+					<option value="alpha">PLG_ZARDOZWEBMCP_ORDER_ALPHA</option>
+					<option value="hits">PLG_ZARDOZWEBMCP_ORDER_HITS</option>
+				</field>
+				<field
+					name="tool_articles_intro"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_ARTICLES_INTRO_LABEL"
+					description="PLG_ZARDOZWEBMCP_ARTICLES_INTRO_DESC"
+					default="1"
+					filter="integer"
+					showon="tool_articles_enabled:1"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+
+				<!-- list_categories -->
+				<field name="spacer_categories" type="spacer" label="PLG_ZARDOZWEBMCP_SPACER_CATEGORIES" />
+				<field
+					name="tool_categories_enabled"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_TOOL_CATEGORIES_ENABLED_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_CATEGORIES_ENABLED_DESC"
+					default="1"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="tool_categories_name"
+					type="text"
+					label="PLG_ZARDOZWEBMCP_TOOL_NAME_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_NAME_DESC"
+					default="list_categories"
+					filter="cmd"
+					showon="tool_categories_enabled:1"
+				/>
+				<field
+					name="tool_categories_description"
+					type="textarea"
+					label="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_DESC"
+					rows="3"
+					filter="string"
+					showon="tool_categories_enabled:1"
+				/>
+
+				<!-- navigate_to -->
+				<field name="spacer_navigate" type="spacer" label="PLG_ZARDOZWEBMCP_SPACER_NAVIGATE" />
+				<field
+					name="tool_navigate_enabled"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_TOOL_NAVIGATE_ENABLED_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_NAVIGATE_ENABLED_DESC"
+					default="1"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="tool_navigate_name"
+					type="text"
+					label="PLG_ZARDOZWEBMCP_TOOL_NAME_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_NAME_DESC"
+					default="navigate_to"
+					filter="cmd"
+					showon="tool_navigate_enabled:1"
+				/>
+				<field
+					name="tool_navigate_description"
+					type="textarea"
+					label="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_DESC"
+					rows="3"
+					filter="string"
+					showon="tool_navigate_enabled:1"
+				/>
+
+				<!-- get_page_context -->
+				<field name="spacer_context" type="spacer" label="PLG_ZARDOZWEBMCP_SPACER_CONTEXT" />
+				<field
+					name="tool_context_enabled"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_TOOL_CONTEXT_ENABLED_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_CONTEXT_ENABLED_DESC"
+					default="1"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="tool_context_name"
+					type="text"
+					label="PLG_ZARDOZWEBMCP_TOOL_NAME_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_NAME_DESC"
+					default="get_page_context"
+					filter="cmd"
+					showon="tool_context_enabled:1"
+				/>
+				<field
+					name="tool_context_description"
+					type="textarea"
+					label="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_DESC"
+					rows="3"
+					filter="string"
+					showon="tool_context_enabled:1"
+				/>
+			</fieldset>
+
+			<!-- ============================================================
+			     TAB 4 - FORM TOOLS (declarative API)
+			     ============================================================ -->
+			<fieldset name="forms" label="PLG_ZARDOZWEBMCP_FIELDSET_FORMS">
+				<field
+					type="note"
+					name="forms_note"
+					label="PLG_ZARDOZWEBMCP_NOTE_FORMS_LABEL"
+					description="PLG_ZARDOZWEBMCP_NOTE_FORMS_DESC"
+				/>
+
+				<!-- Contact form -->
+				<field name="spacer_contact" type="spacer" label="PLG_ZARDOZWEBMCP_SPACER_CONTACT" />
+				<field
+					name="form_contact_enabled"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_FORM_CONTACT_ENABLED_LABEL"
+					description="PLG_ZARDOZWEBMCP_FORM_CONTACT_ENABLED_DESC"
+					default="1"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="form_contact_selector"
+					type="text"
+					label="PLG_ZARDOZWEBMCP_FORM_SELECTOR_LABEL"
+					description="PLG_ZARDOZWEBMCP_FORM_SELECTOR_DESC"
+					default="form#contact-form"
+					filter="string"
+					showon="form_contact_enabled:1"
+				/>
+				<field
+					name="form_contact_name"
+					type="text"
+					label="PLG_ZARDOZWEBMCP_TOOL_NAME_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_NAME_DESC"
+					default="send_contact_message"
+					filter="cmd"
+					showon="form_contact_enabled:1"
+				/>
+				<field
+					name="form_contact_description"
+					type="textarea"
+					label="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_DESC"
+					rows="3"
+					filter="string"
+					showon="form_contact_enabled:1"
+				/>
+				<field
+					name="form_contact_autosubmit"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_AUTOSUBMIT_LABEL"
+					description="PLG_ZARDOZWEBMCP_AUTOSUBMIT_DESC"
+					default="0"
+					filter="integer"
+					showon="form_contact_enabled:1"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+
+				<!-- Login form -->
+				<field name="spacer_login" type="spacer" label="PLG_ZARDOZWEBMCP_SPACER_LOGIN" />
+				<field
+					name="form_login_enabled"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_FORM_LOGIN_ENABLED_LABEL"
+					description="PLG_ZARDOZWEBMCP_FORM_LOGIN_ENABLED_DESC"
+					default="0"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="form_login_selector"
+					type="text"
+					label="PLG_ZARDOZWEBMCP_FORM_SELECTOR_LABEL"
+					description="PLG_ZARDOZWEBMCP_FORM_SELECTOR_DESC"
+					default="form#login-form, form.mod-login"
+					filter="string"
+					showon="form_login_enabled:1"
+				/>
+				<field
+					name="form_login_name"
+					type="text"
+					label="PLG_ZARDOZWEBMCP_TOOL_NAME_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_NAME_DESC"
+					default="fill_login_form"
+					filter="cmd"
+					showon="form_login_enabled:1"
+				/>
+				<field
+					name="form_login_description"
+					type="textarea"
+					label="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_LABEL"
+					description="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_DESC"
+					rows="3"
+					filter="string"
+					showon="form_login_enabled:1"
+				/>
+				<field
+					type="note"
+					name="login_warning"
+					label="PLG_ZARDOZWEBMCP_NOTE_LOGIN_WARNING_LABEL"
+					description="PLG_ZARDOZWEBMCP_NOTE_LOGIN_WARNING_DESC"
+					showon="form_login_enabled:1"
+				/>
+
+				<!-- Custom forms -->
+				<field name="spacer_custom" type="spacer" label="PLG_ZARDOZWEBMCP_SPACER_CUSTOM" />
+				<field
+					name="custom_forms"
+					type="subform"
+					label="PLG_ZARDOZWEBMCP_CUSTOM_FORMS_LABEL"
+					description="PLG_ZARDOZWEBMCP_CUSTOM_FORMS_DESC"
+					multiple="true"
+					layout="joomla.form.field.subform.repeatable"
+				>
+					<form>
+						<field
+							name="selector"
+							type="text"
+							label="PLG_ZARDOZWEBMCP_FORM_SELECTOR_LABEL"
+							description="PLG_ZARDOZWEBMCP_FORM_SELECTOR_DESC"
+							filter="string"
+						/>
+						<field
+							name="toolname"
+							type="text"
+							label="PLG_ZARDOZWEBMCP_TOOL_NAME_LABEL"
+							description="PLG_ZARDOZWEBMCP_TOOL_NAME_DESC"
+							filter="cmd"
+						/>
+						<field
+							name="tooldescription"
+							type="textarea"
+							label="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_LABEL"
+							description="PLG_ZARDOZWEBMCP_TOOL_DESCRIPTION_DESC"
+							rows="3"
+							filter="string"
+						/>
+						<field
+							name="autosubmit"
+							type="radio"
+							layout="joomla.form.field.radio.switcher"
+							label="PLG_ZARDOZWEBMCP_AUTOSUBMIT_LABEL"
+							description="PLG_ZARDOZWEBMCP_AUTOSUBMIT_DESC"
+							default="0"
+							filter="integer"
+						>
+							<option value="0">JNO</option>
+							<option value="1">JYES</option>
+						</field>
+						<field
+							name="params"
+							type="subform"
+							label="PLG_ZARDOZWEBMCP_PARAM_DESCRIPTIONS_LABEL"
+							description="PLG_ZARDOZWEBMCP_PARAM_DESCRIPTIONS_DESC"
+							multiple="true"
+							layout="joomla.form.field.subform.repeatable-table"
+						>
+							<form>
+								<field
+									name="field"
+									type="text"
+									label="PLG_ZARDOZWEBMCP_PARAM_FIELD_LABEL"
+									description="PLG_ZARDOZWEBMCP_PARAM_FIELD_DESC"
+									filter="string"
+								/>
+								<field
+									name="description"
+									type="text"
+									label="PLG_ZARDOZWEBMCP_PARAM_DESC_LABEL"
+									description="PLG_ZARDOZWEBMCP_PARAM_DESC_DESC"
+									filter="string"
+								/>
+							</form>
+						</field>
+					</form>
+				</field>
+			</fieldset>
+
+			<!-- ============================================================
+			     TAB 5 - SECURITY & LIMITS
+			     ============================================================ -->
+			<fieldset name="security" label="PLG_ZARDOZWEBMCP_FIELDSET_SECURITY">
+				<field
+					type="note"
+					name="security_note"
+					label="PLG_ZARDOZWEBMCP_NOTE_SECURITY_LABEL"
+					description="PLG_ZARDOZWEBMCP_NOTE_SECURITY_DESC"
+				/>
+				<field
+					name="rate_limit"
+					type="number"
+					label="PLG_ZARDOZWEBMCP_RATE_LIMIT_LABEL"
+					description="PLG_ZARDOZWEBMCP_RATE_LIMIT_DESC"
+					default="60"
+					min="0"
+					max="1000"
+					filter="integer"
+				/>
+				<field
+					name="guest_only_public"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_PUBLIC_ONLY_LABEL"
+					description="PLG_ZARDOZWEBMCP_PUBLIC_ONLY_DESC"
+					default="0"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="untrusted_content_hint"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_UNTRUSTED_HINT_LABEL"
+					description="PLG_ZARDOZWEBMCP_UNTRUSTED_HINT_DESC"
+					default="1"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="strip_html"
+					type="radio"
+					layout="joomla.form.field.radio.switcher"
+					label="PLG_ZARDOZWEBMCP_STRIP_HTML_LABEL"
+					description="PLG_ZARDOZWEBMCP_STRIP_HTML_DESC"
+					default="1"
+					filter="integer"
+				>
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field
+					name="excerpt_length"
+					type="number"
+					label="PLG_ZARDOZWEBMCP_EXCERPT_LENGTH_LABEL"
+					description="PLG_ZARDOZWEBMCP_EXCERPT_LENGTH_DESC"
+					default="300"
+					min="0"
+					max="2000"
+					filter="integer"
+				/>
+				<field
+					type="note"
+					name="acl_note"
+					label="PLG_ZARDOZWEBMCP_NOTE_ACL_LABEL"
+					description="PLG_ZARDOZWEBMCP_NOTE_ACL_DESC"
+				/>
+			</fieldset>
+
+		</fields>
+	</config>
+</extension>
