@@ -1,4 +1,4 @@
-.PHONY: default help build clean
+.PHONY: default help build clean version
 
 # Default target when running 'make' without arguments
 default: help
@@ -22,6 +22,12 @@ help:
 build:
 	@chmod +x build.sh
 	@./build.sh
+
+## version: Set the release version everywhere (usage: make version V=1.2.3)
+version:
+	@test -n "$(V)" || (echo "Usage: make version V=1.2.3" && exit 1)
+	@chmod +x version.sh
+	@./version.sh $(V)
 
 ## clean: Remove dist/ directory and build artifacts
 clean:

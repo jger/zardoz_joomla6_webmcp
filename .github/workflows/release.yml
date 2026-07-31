@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+# Two pushes in quick succession would otherwise race each other on tags,
+# CHANGELOG.md and the version bump commit.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Semantic Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          # semantic-release 25 refuses to start outside ^22.14 || >=24.10,
+          # and @semantic-release/changelog and /git need >=24.15.
+          node-version: 24
+
+      - name: Install Semantic Release plugins
+        # Pinned on purpose: an unpinned install lets a plugin major release
+        # break the pipeline without a single commit to this repository.
+        run: |
+          npm install -g \
+            semantic-release@25 \
+            @semantic-release/commit-analyzer@13 \
+            @semantic-release/release-notes-generator@14 \
+            @semantic-release/changelog@7 \
+            @semantic-release/exec@7 \
+            @semantic-release/git@11 \
+            @semantic-release/github@12
+
+      - name: Run Semantic Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx semantic-release
