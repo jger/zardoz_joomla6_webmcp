@@ -4,6 +4,11 @@ dist/
 *.tar.gz
 *.tgz
 
+# Pages captured by the integration test
+tests/integration/artifacts/
+__pycache__/
+*.pyc
+
 # OS / System metadata
 .DS_Store
 .DS_Store?

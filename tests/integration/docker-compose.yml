@@ -1,0 +1,55 @@
+# Integration test stack.
+#
+# Brings up a throwaway Joomla site, installs the plugin from the built zip and
+# leaves the site running so the assertion script can fetch a page from it.
+#
+# Nothing here is meant for production use: the passwords are fixed on purpose
+# so the test is reproducible, and the whole stack is discarded afterwards.
+
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: roottest
+      MYSQL_DATABASE: joomla_test
+      MYSQL_USER: joomla
+      MYSQL_PASSWORD: joomlatest
+    # Keep the database in tmpfs: faster, and it disappears with the container.
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proottest"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+  joomla:
+    image: ${JOOMLA_IMAGE:-joomla:6-php8.3-apache}
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      JOOMLA_DB_HOST: db
+      JOOMLA_DB_USER: joomla
+      JOOMLA_DB_PASSWORD: joomlatest
+      JOOMLA_DB_NAME: joomla_test
+      JOOMLA_SITE_NAME: WebMCP Integration Test
+      JOOMLA_ADMIN_USER: Test Administrator
+      JOOMLA_ADMIN_USERNAME: admin
+      JOOMLA_ADMIN_PASSWORD: webmcp-integration-test-pw
+      JOOMLA_ADMIN_EMAIL: test@example.com
+    ports:
+      - "${JOOMLA_PORT:-8380}:80"
+    volumes:
+      # The built extension zip and the setup script are mounted read-only.
+      - ../../dist:/opt/webmcp/dist:ro
+      - ./joomla:/opt/webmcp/scripts:ro
+    healthcheck:
+      # The Joomla entrypoint installs the CMS on first boot; the site is only
+      # ready once it stops redirecting to the installer.
+      test: ["CMD", "sh", "-c", "test -f /var/www/html/configuration.php"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+      start_period: 30s

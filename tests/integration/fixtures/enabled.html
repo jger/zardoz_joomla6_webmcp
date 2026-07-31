@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!--
+  The fixture article rendered with the plugin enabled (server-side injection).
+
+  This is also the input the server-side annotator receives, so the "enabled"
+  fixture beside it is exactly this file plus the attributes the plugin adds.
+-->
+<html lang="en-gb">
+<head>
+	<title>WebMCP Fixture</title>
+</head>
+<body>
+<div class="com-content-article item-page">
+	<h1>WebMCP Fixture</h1>
+	<form id="contact-form" action="/submit" method="post" toolname="send_contact_message" tooldescription="Send a message to this website&#x27;s owner through their contact form. Collect the sender&#x27;s name, email address, a subject line and the message text from the user, then call this tool to fill the form in on screen.">
+		<label for="contact-name">Name</label>
+		<input type="text" name="jform[contact_name]" id="contact-name" required toolparamdescription="The sender&#x27;s full name, first and last name together in one field.">
+		<label for="contact-email">Email</label>
+		<input type="email" name="jform[contact_email]" id="contact-email" required toolparamdescription="The sender&#x27;s email address, used for the reply. It must be a real address the user gave you.">
+		<label for="contact-subject">Subject</label>
+		<input type="text" name="jform[contact_subject]" id="contact-subject" toolparamdescription="A short subject line summarising the enquiry in a few words.">
+		<label for="contact-message">Message</label>
+		<textarea name="jform[contact_message]" id="contact-message" rows="5" toolparamdescription="The full message text, written in the user&#x27;s own voice and containing everything they want to say."></textarea>
+		<button type="submit">Send</button>
+	</form>
+	<form id="unrelated-form" action="/other" method="post">
+		<input type="text" name="something">
+		<button type="submit">Go</button>
+	</form>
+</div>
+</body>
+</html>

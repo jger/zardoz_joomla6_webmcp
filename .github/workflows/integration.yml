@@ -1,0 +1,55 @@
+name: Integration test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  annotations:
+    name: Plugin annotates a real Joomla site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Cheap, dependency-free checks that catch most breakage before the
+      # 5-minute docker run is worth starting.
+      - name: Check the assertion script against known-good fixtures
+        run: |
+          python3 tests/integration/assert_annotations.py \
+            --enabled tests/integration/fixtures/enabled.html \
+            --disabled tests/integration/fixtures/disabled.html
+
+      - name: Check the assertion script rejects un-annotated HTML
+        run: |
+          if python3 tests/integration/assert_annotations.py \
+               --enabled tests/integration/fixtures/disabled.html \
+               --disabled tests/integration/fixtures/disabled.html > /dev/null 2>&1; then
+            echo "::error::the assertion script passed on un-annotated HTML - it is not testing anything"
+            exit 1
+          fi
+          echo "the assertion script correctly fails on un-annotated HTML"
+
+      - name: Run the integration test
+        env:
+          JOOMLA_PORT: 8380
+        run: bash tests/integration/run.sh
+
+      - name: Upload captured pages on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captured-pages
+          path: tests/integration/artifacts/
+          if-no-files-found: ignore

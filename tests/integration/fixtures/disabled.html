@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!--
+  The fixture article rendered with the plugin disabled.
+
+  This is also the input the server-side annotator receives, so the "enabled"
+  fixture beside it is exactly this file plus the attributes the plugin adds.
+-->
+<html lang="en-gb">
+<head>
+	<title>WebMCP Fixture</title>
+</head>
+<body>
+<div class="com-content-article item-page">
+	<h1>WebMCP Fixture</h1>
+	<form id="contact-form" action="/submit" method="post">
+		<label for="contact-name">Name</label>
+		<input type="text" name="jform[contact_name]" id="contact-name" required>
+		<label for="contact-email">Email</label>
+		<input type="email" name="jform[contact_email]" id="contact-email" required>
+		<label for="contact-subject">Subject</label>
+		<input type="text" name="jform[contact_subject]" id="contact-subject">
+		<label for="contact-message">Message</label>
+		<textarea name="jform[contact_message]" id="contact-message" rows="5"></textarea>
+		<button type="submit">Send</button>
+	</form>
+	<form id="unrelated-form" action="/other" method="post">
+		<input type="text" name="something">
+		<button type="submit">Go</button>
+	</form>
+</div>
+</body>
+</html>

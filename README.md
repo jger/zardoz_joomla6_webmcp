@@ -62,6 +62,18 @@ Install the zip through **System → Install → Extensions**, then enable
 
 ## Testing
 
+```bash
+make test              # assertions vs recorded fixtures, no docker needed
+make test-integration  # installs the plugin on a real Joomla site in docker
+```
+
+The integration test builds the zip, installs it on a throwaway Joomla site,
+seeds a page containing a contact-shaped form, and asserts the annotations
+appear with the plugin on and vanish with it off. See
+[`tests/integration/README.md`](tests/integration/README.md).
+
+Manual check of the parts that need a real browser:
+
 1. Enable `chrome://flags/#enable-webmcp-testing` and restart Chrome.
 2. Install the [Model Context Tool Inspector](https://chromewebstore.google.com/detail/model-context-tool-inspec/gbpdfapgefenggkahomfgkhfehlcenpd)
    extension.
